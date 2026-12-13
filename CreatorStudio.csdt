@@ -1,0 +1,12 @@
+{
+  "format": "document-tools.v1",
+  "id": "com.csweet.creator-studio",
+  "name": "Creator Studio",
+  "version": "1.0.0",
+  "publisher": { "id": "com.csweet", "name": "C-Sweet" },
+  "views": [
+    { "capability": "creator.slate.v1", "documentType": "creator-slate", "title": "Show calendar", "layout": "cards", "itemLabel": "Episode", "headingLevel": 2 },
+    { "capability": "creator.shots.v1", "documentType": "creator-episode", "title": "Shot list", "layout": "cards", "itemLabel": "Shot", "headingLevel": 2 },
+    { "capability": "creator.delivery.v1", "documentType": "creator-release", "title": "Release checklist", "layout": "outline", "itemLabel": "Check", "headingLevel": 2 }
+  ]
+}

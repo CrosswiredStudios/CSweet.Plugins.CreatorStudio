@@ -1,0 +1,45 @@
+name: Publish C-Sweet release
+on:
+  push:
+    branches: [main]
+    paths:
+      - CreatorStudio.csdt
+      - .github/workflows/release.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: publish-release
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate release metadata
+        shell: pwsh
+        run: |
+          $manifest = Get-Content CreatorStudio.csdt -Raw | ConvertFrom-Json
+          $version = $manifest.version
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid release version' }
+          if ((Get-Content "releases/$version.md" -First 1) -ne "# $version") { throw 'Release notes do not match' }
+          if ($manifest.format -ne 'document-tools.v1' -or !$manifest.views.Count) { throw 'Invalid document tool' }
+          "BUNDLE=CreatorStudio.csdt" >> $env:GITHUB_ENV
+          "VERSION=$version" >> $env:GITHUB_ENV
+      - name: Publish versioned release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$VERSION"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists. Leaving it unchanged."
+            exit 0
+          fi
+          sha256sum "$BUNDLE" > "$BUNDLE.sha256"
+          gh release create "$tag" --target "$GITHUB_SHA" --title "Creator Studio $VERSION" \
+            --notes-file "releases/$VERSION.md" "$BUNDLE" "$BUNDLE.sha256"
